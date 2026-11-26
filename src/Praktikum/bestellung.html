@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <!-- für später: CSS include -->
+    <!-- <link rel="stylesheet" href="XXX.css"/> -->
+    <!-- für später: JavaScript include -->
+    <!-- <script src="XXX.js" defer></script> -->
+    <title>Pizzaservice – Bestellung</title>
+</head>
+<body>
+    <header>
+        <h1>Bestellung</h1>
+    </header>
+
+    <main>
+        <section>
+            <h2>Speisekarte</h2>
+
+            <div>
+                <h3>Margherita</h3>
+                <img src="images/margherita.jpg" alt="Pizza Margherita" width="320">
+                <p>Tomaten, Mozzarella und Basilikum.</p>
+                <p>Preis: 8,50 €</p>
+            </div>
+
+            <div>
+                <h3>Salami</h3>
+                <img src="images/salami.jpg" alt="Pizza Salami" width="320">
+                <p>Tomaten, Mozzarella und Salami.</p>
+                <p>Preis: 9,50 €</p>
+            </div>
+        </section>
+
+        <section>
+                <h2>Warenkorb</h2>
+
+                <form action="https://echo.hofmann-thomas.de" method="post"> 
+                    <label for="warenkorb">Ausgewählte Pizzen:</label>
+
+                     <select id="warenkorb" name="warenkorb[]" multiple required>
+                        <option value="margherita">Margherita – 8,50 €</option>
+                        <option value="salami">Salami – 9,50 €</option>
+                    </select>
+                    <p>Gesamtpreis: 18,00 €</p>
+                    <p>
+                        <label for="adresse">Lieferadresse:</label>
+                        <input type="text" id="adresse" name="adresse" required>
+                    </p>
+                    <button type="button">Auswahl löschen</button>
+                    <button type="reset">Alles löschen</button>
+                    <button type="submit">Bestellen</button>
+
+                </form>
+        </section>
+    </main>
+</body>
+</html>
