@@ -1,11 +1,13 @@
 
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <title>Pizza bestellen</title>
-</head>
-<body>
+<?php
+$title = $data['title'] ?? 'Pizza bestellen';
+
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+require __DIR__ . '/partials/navigation.php';
+?>
+
+<main>
 
 <h1>Pizza bestellen</h1>
 
@@ -63,5 +65,6 @@
 </form>
 
 
-</body>
-</html>
+</main>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>

@@ -4,6 +4,10 @@ declare(strict_types=1);
 require_once 'App/Core/Router.php';
 require_once 'App/Core/DebugHelper.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 // Routing light:
 // .htaccess rewrites "/something" to "index.php?url=something"
 $router = new Router();
@@ -30,7 +34,19 @@ switch ($route['base']) {
         require_once 'App/Controller/CustomerController.php';
         $controller = new CustomerController();
         break;
+    case 'api':
+    require_once 'App/Controller/ApiController.php';
+    $controller = new ApiController($route);
+    break;
+    case 'login':
+        require_once 'App/Controller/LoginController.php';
+        $controller = new LoginController();
+        break;
 
+    case 'logout':
+        require_once 'App/Controller/LogoutController.php';
+        $controller = new LogoutController();
+        break;
     default:
         http_response_code(404);
         echo '<h1>404 - Page not found</h1>';

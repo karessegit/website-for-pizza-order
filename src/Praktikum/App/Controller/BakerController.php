@@ -71,8 +71,17 @@ public function processData(): void
     }
 
     public function handleRequest(): void
-    {
-        $this->processData();
-        $this->generateResponse();
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
+
+    if (($_SESSION['role'] ?? null) !== 'baker') {
+        header('Location: ' . Router::generateUrl('login'), true, 303);
+        exit;
+    }
+
+    $this->processData();
+    $this->generateResponse();
+}
 }

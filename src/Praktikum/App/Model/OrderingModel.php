@@ -99,20 +99,28 @@ public function getOrdersForDriver(): array
 {
     $sql = "
         SELECT
-            oa.ordered_article_id,
-            oa.ordering_id,
-            a.name AS article_name,
+            o.ordering_id,
             o.address,
             o.ordering_time,
-            oa.status
-        FROM ordered_article AS oa
+            GROUP_CONCAT(
+                a.name
+                ORDER BY oa.ordered_article_id
+                SEPARATOR ', '
+            ) AS article_names,
+            SUM(a.price) AS total_price,
+            MIN(oa.status) AS status
+        FROM ordering AS o
+        JOIN ordered_article AS oa
+            ON o.ordering_id = oa.ordering_id
         JOIN article AS a
             ON oa.article_id = a.article_id
-        JOIN ordering AS o
-            ON oa.ordering_id = o.ordering_id
-        WHERE oa.status IN (2, 3)
-        ORDER BY o.ordering_time ASC,
-                 oa.ordered_article_id ASC
+        GROUP BY
+            o.ordering_id,
+            o.address,
+            o.ordering_time
+        HAVING MIN(oa.status) >= 2
+           AND MAX(oa.status) <= 3
+        ORDER BY o.ordering_time ASC
     ";
 
     $result = $this->db->query($sql);
@@ -120,26 +128,102 @@ public function getOrdersForDriver(): array
     return $result->fetch_all(MYSQLI_ASSOC);
 }
 
-
-public function deleteDeliveredArticle(int $orderedArticleId): bool
+public function markOrderInDelivery(int $orderingId): bool
 {
     $sql = "
-        DELETE FROM ordered_article
-        WHERE ordered_article_id = ?
-          AND status = 3
+        UPDATE ordered_article
+        SET status = 3
+        WHERE ordering_id = ?
+          AND status = 2
+          AND ordering_id NOT IN (
+              SELECT ordering_id
+              FROM (
+                  SELECT ordering_id
+                  FROM ordered_article
+                  WHERE status NOT IN (2, 3)
+              ) AS incomplete_orders
+          )
     ";
 
     $stmt = $this->db->prepare($sql);
-    $stmt->bind_param("i", $orderedArticleId);
+    $stmt->bind_param("i", $orderingId);
     $stmt->execute();
 
-    $deleted = $stmt->affected_rows === 1;
+    $updated = $stmt->affected_rows > 0;
+
     $stmt->close();
 
-    return $deleted;
+    return $updated;
 }
+public function deleteDeliveredOrder(int $orderingId): bool
+{
+    $this->db->begin_transaction();
 
+    try {
+        $sql = "
+            SELECT status
+            FROM ordered_article
+            WHERE ordering_id = ?
+            FOR UPDATE
+        ";
 
+        $stmt = $this->db->prepare($sql);
+        $stmt->bind_param("i", $orderingId);
+        $stmt->execute();
+
+        $articles = $stmt->get_result()
+                         ->fetch_all(MYSQLI_ASSOC);
+
+        $stmt->close();
+
+        if (empty($articles)) {
+            $this->db->rollback();
+            return false;
+        }
+
+        foreach ($articles as $article) {
+            if ((int)$article['status'] !== 3) {
+                $this->db->rollback();
+                return false;
+            }
+        }
+
+        // Alle bestellten Artikel löschen
+        $stmt = $this->db->prepare("
+            DELETE FROM ordered_article
+            WHERE ordering_id = ?
+        ");
+
+        $stmt->bind_param("i", $orderingId);
+        $stmt->execute();
+        $stmt->close();
+
+        // Die gesamte Bestellung löschen
+        $stmt = $this->db->prepare("
+            DELETE FROM ordering
+            WHERE ordering_id = ?
+        ");
+
+        $stmt->bind_param("i", $orderingId);
+        $stmt->execute();
+
+        $deleted = $stmt->affected_rows === 1;
+        $stmt->close();
+
+        if (!$deleted) {
+            $this->db->rollback();
+            return false;
+        }
+
+        $this->db->commit();
+
+        return true;
+
+    } catch (Throwable $e) {
+        $this->db->rollback();
+        throw $e;
+    }
+}
 public function getCustomerOrder(int $orderingId): array
 {
     $sql = "

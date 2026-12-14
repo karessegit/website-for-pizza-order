@@ -1,11 +1,13 @@
 
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <title>Kundenstatus - Pizzaservice</title>
-</head>
-<body>
+<?php
+$title = $data['title'] ?? 'Kunde';
+
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+require __DIR__ . '/partials/navigation.php';
+?>
+
+<main>
 
 <h1>Kundenstatus</h1>
 
@@ -28,7 +30,7 @@
 
     <?php else: ?>
 
-        <table border="1" cellpadding="10">
+        <table>
             <thead>
                 <tr>
                     <th>Pizza</th>
@@ -75,5 +77,6 @@
     </a>
 </p>
 
-</body>
-</html>
+</main>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>

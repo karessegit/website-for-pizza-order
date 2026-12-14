@@ -14,35 +14,34 @@ public function processData(): void
         return;
     }
 
-    $orderedArticleId = filter_var(
-        $_POST['ordered_article_id'] ?? null,
+    $orderingId = filter_var(
+        $_POST['ordering_id'] ?? null,
         FILTER_VALIDATE_INT
     );
 
     $action = $_POST['action'] ?? '';
 
     if (
-        $orderedArticleId === false ||
-        $orderedArticleId === null ||
-        $orderedArticleId <= 0
+        $orderingId === false ||
+        $orderingId === null ||
+        $orderingId <= 0
     ) {
         http_response_code(400);
-        exit('Ungültige Artikel-ID');
+        exit('Ungültige Bestellnummer');
     }
 
     $orderingModel = new OrderingModel();
 
     if ($action === 'unterwegs') {
-        // Status 2 -> 3
-        $success = $orderingModel->updateArticleStatus(
-            $orderedArticleId,
-            3
+
+        $success = $orderingModel->markOrderInDelivery(
+            $orderingId
         );
 
     } elseif ($action === 'ausgeliefert') {
-        // Supprimer uniquement si status = 3
-        $success = $orderingModel->deleteDeliveredArticle(
-            $orderedArticleId
+
+        $success = $orderingModel->deleteDeliveredOrder(
+            $orderingId
         );
 
     } else {
@@ -55,11 +54,14 @@ public function processData(): void
         exit('Aktion nicht möglich');
     }
 
-    // POST / Redirect / GET
-   header('Location: ' . Router::generateUrl('driver'), true, 303);
+    header(
+        'Location: ' . Router::generateUrl('driver'),
+        true,
+        303
+    );
+
     exit;
 }
-
 
     private function getData(): array
     {
@@ -82,8 +84,17 @@ public function processData(): void
     }
 
     public function handleRequest(): void
-    {
-        $this->processData();
-        $this->generateResponse();
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
     }
+
+    if (($_SESSION['role'] ?? null) !== 'driver') {
+        header('Location: ' . Router::generateUrl('login'), true, 303);
+        exit;
+    }
+
+    $this->processData();
+    $this->generateResponse();
+}
 }

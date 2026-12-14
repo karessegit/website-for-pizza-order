@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
     <meta charset="UTF-8">
-    <title><?= htmlspecialchars($title ?? 'Page') ?></title>
-    
-    <link rel="stylesheet" href="assets/css/style.css">
-    <script src="assets/js/script.js" defer></script>
+
+    <title><?= htmlspecialchars(
+        $title ?? 'Pizzaservice',
+        ENT_QUOTES,
+        'UTF-8'
+    ) ?></title>
+
+    <link rel="stylesheet"
+          href="<?= htmlspecialchars(Router::generateUrl('assets/css/style.css')) ?>">
+
+    <script
+        src="<?= htmlspecialchars(Router::generateUrl('assets/js/script.js')) ?>"
+        defer>
+    </script>
 </head>
 <body>

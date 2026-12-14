@@ -1,109 +1,131 @@
+<?php
+$title = $data['title'] ?? 'Fahrer';
 
-<!DOCTYPE html>
-<html lang="de">
-<head>
-    <meta charset="UTF-8">
-    <title>Fahrer - Pizzaservice</title>
-</head>
-<body>
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+require __DIR__ . '/partials/navigation.php';
+?>
 
-<h1>Fahrer - Lieferungen</h1>
+<main>
 
-<?php if (empty($data['orders'])): ?>
+    <h1>Fahrer - Lieferungen</h1>
 
-    <p>Keine Lieferungen vorhanden.</p>
+    <?php if (empty($data['orders'])): ?>
 
-<?php else: ?>
+        <p>Keine Lieferungen vorhanden.</p>
 
-    <table border="1" cellpadding="10">
-        <thead>
-            <tr>
-                <th>Bestellnummer</th>
-                <th>Pizza</th>
-                <th>Lieferadresse</th>
-                <th>Bestellzeit</th>
-                <th>Status</th>
-                <th>Aktion</th>
-            </tr>
-        </thead>
+    <?php else: ?>
 
-        <tbody>
-            <?php foreach ($data['orders'] as $order): ?>
+        <table>
+            <thead>
                 <tr>
-                    <td>
-                        <?= (int)$order['ordering_id'] ?>
-                    </td>
+                    <th>Bestellnummer</th>
+                    <th>Pizzen</th>
+                    <th>Lieferadresse</th>
+                    <th>Bestellzeit</th>
+                    <th>Gesamtpreis</th>
+                    <th>Status</th>
+                    <th>Aktion</th>
+                </tr>
+            </thead>
 
-                    <td>
-                        <?= htmlspecialchars($order['article_name']) ?>
-                    </td>
+            <tbody>
 
-                    <td>
-                        <?= htmlspecialchars($order['address']) ?>
-                    </td>
+                <?php foreach ($data['orders'] as $order): ?>
 
-                    <td>
-                        <?= htmlspecialchars($order['ordering_time']) ?>
-                    </td>
+                    <tr>
+                        <td>
+                            <?= (int)$order['ordering_id'] ?>
+                        </td>
 
-                    <td>
-                        <?php if ((int)$order['status'] === 2): ?>
-                            Fertig
-                        <?php elseif ((int)$order['status'] === 3): ?>
-                            Unterwegs
-                        <?php endif; ?>
-                    </td>
+                        <td>
+                            <?= htmlspecialchars($order['article_names']) ?>
+                        </td>
 
-                    <td>
-                       <form action="<?= Router::generateUrl('driver') ?>"
-      method="POST">
+                        <td>
+                            <?= htmlspecialchars($order['address']) ?>
+                        </td>
 
-                            <input
-                                type="hidden"
-                                name="ordered_article_id"
-                                value="<?= (int)$order['ordered_article_id'] ?>"
-                            >
+                        <td>
+                            <?= htmlspecialchars($order['ordering_time']) ?>
+                        </td>
 
+                        <td>
+                            <?= number_format(
+                                (float)$order['total_price'],
+                                2,
+                                ',',
+                                '.'
+                            ) ?> €
+                        </td>
+
+                        <td>
                             <?php if ((int)$order['status'] === 2): ?>
 
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="unterwegs"
-                                >
-
-                                <button type="submit">
-                                    Unterwegs
-                                </button>
+                                Fertig
 
                             <?php elseif ((int)$order['status'] === 3): ?>
 
-                                <input
-                                    type="hidden"
-                                    name="action"
-                                    value="ausgeliefert"
-                                >
-
-                                <button type="submit">
-                                    Ausgeliefert
-                                </button>
+                                Unterwegs
 
                             <?php endif; ?>
+                        </td>
 
-                        </form>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
+                        <td>
+                            <form
+                                action="<?= htmlspecialchars(Router::generateUrl('driver')) ?>"
+                                method="POST"
+                            >
 
-<?php endif; ?>
+                                <input
+                                    type="hidden"
+                                    name="ordering_id"
+                                    value="<?= (int)$order['ordering_id'] ?>"
+                                >
 
-<p>
-    <a href="/Praktikum/order">
-        Zur Bestellseite
-    </a>
-</p>
+                                <?php if ((int)$order['status'] === 2): ?>
 
-</body>
-</html>
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="unterwegs"
+                                    >
+
+                                    <button type="submit">
+                                        Unterwegs
+                                    </button>
+
+                                <?php elseif ((int)$order['status'] === 3): ?>
+
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="ausgeliefert"
+                                    >
+
+                                    <button type="submit">
+                                        Ausgeliefert
+                                    </button>
+
+                                <?php endif; ?>
+
+                            </form>
+                        </td>
+                    </tr>
+
+                <?php endforeach; ?>
+
+            </tbody>
+        </table>
+
+    <?php endif; ?>
+
+    <p>
+        <a href="<?= htmlspecialchars(Router::generateUrl('order')) ?>">
+            Zur Bestellseite
+        </a>
+    </p>
+
+</main>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>

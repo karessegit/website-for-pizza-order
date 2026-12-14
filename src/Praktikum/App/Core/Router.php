@@ -10,6 +10,10 @@ class Router {
     public function getRoute(): array {
         $route = trim((string)($_GET['url'] ?? ''), '/');
         $routeParts = explode('/', $route);
+        if (count($routeParts) > 3) {
+    http_response_code(404);
+    exit('Route not found');
+}
 
         return [
             'base' => $routeParts[0] ?? '',

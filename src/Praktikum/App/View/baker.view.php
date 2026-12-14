@@ -1,4 +1,13 @@
-<h1>Bäcker - Bestellungen</h1>
+<?php
+$title = $data['title'] ?? 'Backer';
+
+require __DIR__ . '/partials/head.php';
+require __DIR__ . '/partials/header.php';
+require __DIR__ . '/partials/navigation.php';
+?>
+
+<main>
+    <h1>Bäcker - Bestellungen</h1>
 
 <?php if (empty($data['orders'])): ?>
 
@@ -6,7 +15,7 @@
 
 <?php else: ?>
 
-    <table border="1" cellpadding="10">
+    <table>
         <thead>
             <tr>
                 <th>Bestellnummer</th>
@@ -80,3 +89,6 @@
     </table>
 
 <?php endif; ?>
+</main>
+
+<?php require __DIR__ . '/partials/footer.php'; ?>
